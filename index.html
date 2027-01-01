@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">تاج العروس | منتجات الشعر والبخور الفاخرة</title>
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f43f5e'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23g)'/%3E%3Cpath d='M16 42L12 22l12 9 8-13 8 13 12-9-4 20H16z' fill='white'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255, 222, 232, 0.95) 0%, rgba(255, 243, 235, 0.85) 38%, transparent 70%),
+        radial-gradient(circle at 90% 15%, rgba(254, 215, 226, 0.9) 0%, rgba(255, 237, 213, 0.8) 45%, transparent 72%),
+        linear-gradient(180deg, #fff5f7 0%, #fff7f2 45%, #fef2f4 100%);
+      min-height: 100vh;
+      color: #1f2937;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 30px -10px rgba(244, 63, 94, 0.10), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+    }
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+    .crown-gradient {
+      background: linear-gradient(135deg, #ec4899 0%, #f43f5e 52%, #fb923c 100%);
+    }
+    .rose-btn {
+      background: linear-gradient(90deg, #e11d48 0%, #f43f5e 55%, #fb7185 100%);
+      box-shadow: 0 8px 20px -6px rgba(225, 29, 72, 0.45);
+    }
+    .gold-btn {
+      background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 55%, #fcd34d 100%);
+      box-shadow: 0 8px 18px -6px rgba(245, 158, 11, 0.42);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="pb-16">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[120] hidden px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white shadow-xl max-w-[92vw] text-center"></div>
+
+  <!-- Top Floating Header -->
+  <header class="sticky top-0 z-40 px-3 pt-3 pb-2">
+    <div class="max-w-md sm:max-w-xl md:max-w-4xl mx-auto glass-pill rounded-full px-2.5 py-2 flex items-center justify-between gap-2">
+      <!-- Right: Crown Logo -->
+      <button onclick="switchView('store')" class="flex items-center gap-2 shrink-0 group" title="الرئيسية">
+        <div id="headerLogoWrap" class="w-10 h-10 rounded-full crown-gradient flex items-center justify-center text-white shadow-md overflow-hidden border-2 border-white">
+          <svg id="headerLogoSvg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 16L3 7l5.5 4L12 5l3.5 6L21 7l-2 9H5zm0 2h14v2H5v-2z"/>
+          </svg>
+          <img id="headerLogoImg" src="" alt="الشعار" class="w-full h-full object-cover hidden" />
+        </div>
+        <span id="headerBrandName" class="hidden sm:inline font-extrabold text-sm text-rose-950">تاج العروس</span>
+      </button>
+
+      <!-- Center: Buyer / Merchant Toggle + Settings -->
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center bg-slate-100/90 rounded-full p-1 border border-white">
+          <button id="toggleBuyerBtn" onclick="switchView('store')" class="px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-extrabold transition flex items-center gap-1.5 rose-btn text-white">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+              <path d="M3 6h18"/>
+              <path d="M16 10a4 4 0 01-8 0"/>
+            </svg>
+            <span>المشتري</span>
+          </button>
+          <button id="toggleMerchantBtn" onclick="switchView('merchant')" class="hidden px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-600 hover:text-rose-700 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span>التاجر</span>
+          </button>
+        </div>
+
+        <button onclick="openSettingsModal()" title="الإعدادات" class="w-9 h-9 rounded-full bg-slate-100/90 hover:bg-rose-50 border border-white flex items-center justify-center text-slate-700 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Left: Cart Button -->
+      <button onclick="openCartModal()" class="relative w-11 h-10 rounded-full gold-btn flex items-center justify-center text-slate-900 shrink-0 transition hover:scale-105" title="سلة المشتريات">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="9" cy="21" r="1"/>
+          <circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/>
+        </svg>
+        <span id="cartBadge" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center border-2 border-white">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-md sm:max-w-xl md:max-w-4xl mx-auto px-3 pt-2 space-y-4">
+
+    <!-- ==================== BUYER STORE VIEW ==================== -->
+    <section id="storeView" class="space-y-4">
+      <!-- Quick Status / Orders Bar -->
+      <div class="glass-card rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs">
+          <p class="font-extrabold text-slate-800" id="welcomeGreeting">مرحباً بك في تاج العروس</p>
+          <p class="text-[11px] text-slate-500">الكرتونة = 24 حبة • الحد الأدنى نصف كرتونة (12 حبة)</p>
+        </div>
+        <button onclick="switchView('orders')" class="px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold border border-rose-200 transition">
+          📦 متابعة طلباتي
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+      <!-- Product Cards List (Matching Screenshot 1000012827.jpg) -->
+      <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== BUYER ORDERS TRACKING VIEW ==================== -->
+    <section id="ordersView" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-4 flex items-center justify-between">
+        <div>
+          <h2 class="font-black text-base text-slate-900">طلباتي وحالة الشحن</h2>
+          <p class="text-[11px] text-slate-500">تتبع مراحل طلبك الأربع خطوة بخطوة</p>
+        </div>
+        <button onclick="switchView('store')" class="px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">← المتجر</button>
+      </div>
+      <div id="buyerOrdersList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== MERCHANT DASHBOARD VIEW ==================== -->
+    <section id="merchantView" class="hidden space-y-4">
+      <!-- Top Bar -->
+      <div class="glass-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-black text-lg text-slate-900">لوحة تحكم التاجر</h2>
+          <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+            <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            <span id="dbStatusText">متصل بقاعدة البيانات</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="loadMerchantData()" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">🔄 مزامنة</button>
+          <button onclick="openProductEditor()" class="px-3 py-1.5 rounded-full rose-btn text-white text-xs font-bold">+ منتج جديد</button>
+          <button onclick="scrollToSection('banksSection')" class="px-3 py-1.5 rounded-full gold-btn text-slate-900 text-xs font-bold">🏦 الحسابات البنكية</button>
+        </div>
+      </div>
+
+      <!-- 4-Stage + Sold Cartons Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div class="glass-card rounded-2xl p-3 text-center">
+          <p class="text-[11px] font-bold text-amber-600">قيد المراجعة</p>
+          <p id="statPending" class="text-xl font-black text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3 text-center">
+          <p class="text-[11px] font-bold text-sky-600">جاهزة للشحن</p>
+          <p id="statReady" class="text-xl font-black text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3 text-center">
+          <p class="text-[11px] font-bold text-purple-600">تم الشحن</p>
+          <p id="statShipped" class="text-xl font-black text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-3 text-center">
+          <p class="text-[11px] font-bold text-emerald-600">تم التسليم</p>
+          <p id="statDelivered" class="text-xl font-black text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="col-span-2 sm:col-span-1 rounded-2xl p-3 text-center rose-btn text-white">
+          <p class="text-[10px] font-bold text-rose-100">إجمالي الكراتين المباعة</p>
+          <p id="statSoldCartons" class="text-base font-black mt-0.5">0</p>
+          <p id="statSoldUnits" class="text-[10px] text-rose-100">0 حبة</p>
+        </div>
+      </div>
+
+      <!-- Order Stage Filter Tabs -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button onclick="setMerchantFilter('all')" id="mf-all" class="mf-btn px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap rose-btn text-white flex items-center gap-1.5">الكل <span id="cnt-all" class="px-1.5 py-0.5 rounded-full bg-white/25 text-[10px]">0</span></button>
+        <button onclick="setMerchantFilter('pending')" id="mf-pending" class="mf-btn px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap glass-card text-slate-700 flex items-center gap-1.5">قيد المراجعة <span id="cnt-pending" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px]">0</span></button>
+        <button onclick="setMerchantFilter('ready_to_ship')" id="mf-ready_to_ship" class="mf-btn px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap glass-card text-slate-700 flex items-center gap-1.5">جاهزة للشحن <span id="cnt-ready_to_ship" class="px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px]">0</span></button>
+        <button onclick="setMerchantFilter('shipped')" id="mf-shipped" class="mf-btn px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap glass-card text-slate-700 flex items-center gap-1.5">تم الشحن <span id="cnt-shipped" class="px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px]">0</span></button>
+        <button onclick="setMerchantFilter('delivered')" id="mf-delivered" class="mf-btn px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap glass-card text-slate-700 flex items-center gap-1.5">تم التسليم <span id="cnt-delivered" class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">0</span></button>
+      </div>
+
+      <!-- Orders List -->
+      <div id="merchantOrdersList" class="space-y-3"></div>
+
+      <!-- Products Management -->
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-black text-base text-slate-900">إدارة المنتجات</h3>
+          <button onclick="openProductEditor()" class="px-3 py-1.5 rounded-full rose-btn text-white text-xs font-bold">+ إضافة منتج</button>
+        </div>
+        <div id="merchantProductsList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Bank Accounts Management Section -->
+      <div id="banksSection" class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-black text-base text-slate-900">🏦 الحسابات البنكية لاستلام التحويلات</h3>
+            <p class="text-[11px] text-slate-500">يمكنك تعديل أي حساب أو إضافة بنوك أخرى</p>
+          </div>
+          <button onclick="addBankAccount()" class="px-3 py-1.5 rounded-full gold-btn text-slate-900 text-xs font-extrabold">+ بنك جديد</button>
+        </div>
+        <div id="merchantBanksList" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-md sm:max-w-xl md:max-w-4xl mx-auto px-4 mt-8 text-center text-[11px] text-slate-500">
+    <p id="footerText" class="font-bold">© تاج العروس | منتجات الشعر والبخور الفاخرة</p>
+  </footer>
+
+  <!-- ==================== PRODUCT DETAILS MODAL (Matching 1000012826.jpg) ==================== -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-sm" onclick="closeModal('productModal')"></div>
+    <div class="relative w-full max-w-md bg-white rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl max-h-[92vh] overflow-y-auto animate-slide-up">
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-900">تفاصيل المنتج</h3>
+        <button onclick="closeModal('productModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-700 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <img id="pdImage" src="" alt="" class="w-full h-56 object-cover rounded-3xl bg-rose-50" />
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">✓ متوفر في المخزون</span>
+          <span id="pdCategory" class="px-3 py-1 rounded-full bg-rose-50 text-rose-600 text-[11px] font-extrabold"></span>
+        </div>
+
+        <div>
+          <h4 id="pdTitle" class="font-black text-xl text-slate-900"></h4>
+          <div class="flex items-center justify-between mt-1">
+            <p id="pdPrice" class="text-2xl font-black text-rose-600"></p>
+            <p id="pdRating" class="text-xs font-bold text-slate-500"></p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3.5 space-y-1">
+          <p class="text-xs font-black text-slate-800">الوصف والتفاصيل</p>
+          <p id="pdDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-50/80 border border-emerald-100 p-3.5 space-y-1 text-xs text-emerald-900">
+          <p class="font-black">🚚 تفاصيل التوصيل والشحن</p>
+          <p>• التوصيل داخل ولاية الخرطوم خلال 24 إلى 48 ساعة.</p>
+          <p>• يتوفر شحن للولايات عبر شركات النقل المضمونة.</p>
+          <p>• الطلب بالكراتين: الكرتونة 24 حبة (الحد الأدنى نصف كرتونة 12 حبة).</p>
+        </div>
+
+        <!-- Quantity Selector + Quick Carton Buttons -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+            <span class="text-xs font-black text-slate-700">الكمية المطلوبة:</span>
+            <div class="flex items-center gap-3">
+              <button onclick="changePdQty(-1)" class="w-8 h-8 rounded-full bg-white border border-slate-200 font-black text-slate-700">-</button>
+              <span id="pdQty" class="font-black text-base min-w-[24px] text-center">1</span>
+              <button onclick="changePdQty(1)" class="w-8 h-8 rounded-full bg-white border border-slate-200 font-black text-slate-700">+</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="changePdQty(12)" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold">+12 (نصف كرتونة)</button>
+            <button onclick="changePdQty(24)" class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold">+24 (كرتونة كاملة)</button>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <button onclick="addFromDetails(false)" class="w-full py-3.5 rounded-full gold-btn text-slate-900 font-black text-sm">🛒 أضف إلى العربة</button>
+          <button onclick="addFromDetails(true)" class="w-full py-3.5 rounded-full rose-btn text-white font-black text-sm">⚡ اطلب الآن وادفع</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CART & CHECKOUT MODAL (Matching 1000012830.jpg & 1000012831.jpg) ==================== -->
+  <div id="cartModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-sm" onclick="closeModal('cartModal')"></div>
+    <div class="relative w-full max-w-md bg-[#faf8fa] rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl max-h-[93vh] overflow-y-auto animate-slide-up">
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-900">سلة المشتريات وإرسال الإشعار</h3>
+        <button onclick="closeModal('cartModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-700 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Cart Items -->
+        <div id="cartItemsList" class="space-y-2.5"></div>
+
+        <!-- Compact Carton / Half-Carton Progress Indicator -->
+        <div id="cartonIndicatorBox" class="rounded-2xl bg-white border border-amber-200/80 p-3 space-y-1.5 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-extrabold">
+            <span class="text-slate-800">📦 الإجمالي: <span id="cartPiecesCount">0</span> حبة</span>
+            <span id="cartCartonsText" class="text-amber-700">0 كرتونة</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="cartonProgressBar" class="h-full rose-btn transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="cartonRuleMsg" class="text-[11px] font-bold text-rose-600"></p>
+        </div>
+
+        <!-- Fixed Total Box -->
+        <div class="rounded-3xl p-4 flex items-center justify-between border border-rose-100" style="background: linear-gradient(90deg, #fff5eb 0%, #fff0f4 100%);">
+          <div>
+            <p class="font-black text-sm text-slate-900">الإجمالي المثبت (التوتال)</p>
+            <p class="text-[11px] text-slate-500">لا يشمل رسوم التوصيل إن وجدت</p>
+          </div>
+          <p id="cartTotalText" class="text-2xl font-black text-rose-600">0 ج.س</p>
+        </div>
+
+        <!-- Merchant Bank Accounts Card -->
+        <div class="rounded-3xl bg-white border border-amber-200/70 p-4 space-y-3 shadow-sm">
+          <p class="text-xs font-black text-amber-800">🏦 قم بالتحويل إلى حساب التاجر التالي:</p>
+          <div id="checkoutBanksList" class="space-y-3"></div>
+        </div>
+
+        <!-- Buyer Details Form -->
+        <div class="space-y-2.5">
+          <p class="text-sm font-black text-slate-900">بيانات المشتري وتفاصيل الدفع</p>
+          <input id="coFullname" type="text" placeholder="الاسم الرباعي بالكامل" class="w-full rounded-2xl bg-white border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+          <input id="coPhone1" type="tel" placeholder="رقم التواصل الأساسي (واتساب)" class="w-full rounded-2xl bg-white border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+          <input id="coPhone2" type="tel" placeholder="رقم تواصل إضافي (اختياري)" class="w-full rounded-2xl bg-white border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+          <input id="coAddress" type="text" placeholder="السكن / المنطقة (مثال: الخرطوم بحري)" class="w-full rounded-2xl bg-white border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+          <input id="coReceiptNumber" type="text" placeholder="رقم الإشعار / المرجع البنكي" class="w-full rounded-2xl bg-white border border-slate-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+
+          <div class="space-y-1.5 pt-1">
+            <label class="block text-xs font-extrabold text-slate-700">إرفاق صورة الإشعار <span class="font-medium text-slate-500">(تُحذف تلقائياً بعد المراجعة لتوفير المساحة)</span></label>
+            <input id="coReceiptFile" type="file" accept="image/*" class="w-full rounded-2xl bg-white border border-slate-200 p-2 text-xs file:mr-2 file:ml-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-rose-600 file:text-white hover:file:bg-rose-700" />
+          </div>
+        </div>
+
+        <button id="submitOrderBtn" onclick="submitOrder()" class="w-full py-3.5 rounded-full rose-btn text-white font-black text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+          تأكيد الطلب ورفع الإشعار للمراجعة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIRST-VISIT BUYER WELCOME / AUTH MODAL ==================== -->
+  <div id="buyerAuthModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-sm" onclick="closeModal('buyerAuthModal')"></div>
+    <div class="relative w-full max-w-sm bg-white rounded-[2rem] p-5 shadow-2xl space-y-4 animate-slide-up">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 mx-auto rounded-full crown-gradient text-white flex items-center justify-center shadow-md">👑</div>
+        <h3 id="welcomeModalTitle" class="font-black text-lg text-slate-900">أهلاً بك في تاج العروس</h3>
+        <p class="text-xs text-slate-500">سجّل حسابك لحفظ بيانات التوصيل أو تصفّح كزائر</p>
+      </div>
+
+      <div class="flex bg-slate-100 rounded-full p-1">
+        <button id="bTabReg" onclick="switchBuyerAuthTab('register')" class="flex-1 py-1.5 rounded-full text-xs font-extrabold rose-btn text-white">حساب جديد</button>
+        <button id="bTabLogin" onclick="switchBuyerAuthTab('login')" class="flex-1 py-1.5 rounded-full text-xs font-extrabold text-slate-600">تسجيل الدخول</button>
+      </div>
+
+      <div id="buyerRegForm" class="space-y-2.5">
+        <input id="regFullname" type="text" placeholder="الاسم الرباعي" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+        <input id="regPhone" type="tel" placeholder="رقم الهاتف" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+        <input id="regAddress" type="text" placeholder="السكن / المنطقة (مثال: الخرطوم بحري)" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+        <input id="regPassword" type="password" placeholder="كلمة السر" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+        <button onclick="registerBuyer()" class="w-full py-3 rounded-full rose-btn text-white font-black text-sm">إنشاء الحساب</button>
+      </div>
+
+      <div id="buyerLoginForm" class="hidden space-y-2.5">
+        <input id="loginPhone" type="tel" placeholder="رقم الهاتف" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+        <input id="loginPassword" type="password" placeholder="كلمة السر" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-rose-300" />
+        <button onclick="loginBuyer()" class="w-full py-3 rounded-full rose-btn text-white font-black text-sm">دخول</button>
+      </div>
+
+      <button onclick="continueAsGuest()" class="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">الدخول كزائر</button>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL (BUYER PROFILE + SEPARATE MERCHANT LOGIN) ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-sm" onclick="closeModal('settingsModal')"></div>
+    <div class="relative w-full max-w-md bg-white rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl max-h-[90vh] overflow-y-auto animate-slide-up">
+      <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-900">⚙️ الإعدادات والحسابات</h3>
+        <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div class="p-4 space-y-5">
+        <!-- Buyer Account Section -->
+        <div class="rounded-3xl bg-rose-50/60 border border-rose-100 p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-sm text-rose-950">حساب المشتري</h4>
+            <span id="buyerStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white text-slate-600">زائر</span>
+          </div>
+          <div id="buyerLoggedSection" class="hidden space-y-2">
+            <input id="editBuyerName" type="text" placeholder="الاسم الرباعي" class="w-full rounded-xl bg-white border border-rose-100 px-3 py-2 text-xs" />
+            <input id="editBuyerPhone" type="tel" placeholder="رقم الهاتف" class="w-full rounded-xl bg-white border border-rose-100 px-3 py-2 text-xs" />
+            <input id="editBuyerAddress" type="text" placeholder="السكن / المنطقة" class="w-full rounded-xl bg-white border border-rose-100 px-3 py-2 text-xs" />
+            <div class="flex gap-2">
+              <button onclick="saveBuyerProfile()" class="flex-1 py-2 rounded-full rose-btn text-white text-xs font-bold">حفظ التعديلات</button>
+              <button onclick="logoutBuyer()" class="px-4 py-2 rounded-full bg-white border border-rose-200 text-rose-700 text-xs font-bold">خروج</button>
+            </div>
+          </div>
+          <div id="buyerGuestSection">
+            <button onclick="closeModal('settingsModal'); openModal('buyerAuthModal');" class="w-full py-2.5 rounded-full rose-btn text-white text-xs font-bold">إنشاء حساب / تسجيل دخول مشتري</button>
+          </div>
+        </div>
+
+        <!-- Separate Merchant Account Section (NO default credentials shown anywhere) -->
+        <div class="rounded-3xl bg-amber-50/60 border border-amber-200/70 p-4 space-y-3">
+          <h4 class="font-black text-sm text-amber-950">دخول التاجر وإعدادات المتجر</h4>
+
+          <div id="merchantLoginForm" class="space-y-2.5">
+            <input id="mLoginUser" type="text" placeholder="اسم المستخدم" class="w-full rounded-xl bg-white border border-amber-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amber-300" />
+            <input id="mLoginPass" type="password" placeholder="كلمة المرور" class="w-full rounded-xl bg-white border border-amber-200 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amber-300" />
+            <button onclick="loginMerchant()" class="w-full py-2.5 rounded-full gold-btn text-slate-900 font-black text-sm">تسجيل دخول التاجر</button>
+          </div>
+
+          <div id="merchantSettingsPanel" class="hidden space-y-3">
+            <div class="flex gap-2">
+              <button onclick="closeModal('settingsModal'); switchView('merchant');" class="flex-1 py-2 rounded-full rose-btn text-white text-xs font-bold">فتح اللوحة</button>
+              <button onclick="closeModal('settingsModal'); switchView('merchant'); setTimeout(() => scrollToSection('banksSection'), 120);" class="px-3 py-2 rounded-full gold-btn text-slate-900 text-xs font-bold">🏦 البنوك</button>
+              <button onclick="logoutMerchant()" class="px-3 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold">خروج</button>
+            </div>
+
+            <!-- Store Identity Editor -->
+            <div class="pt-2 border-t border-amber-200/60 space-y-2">
+              <p class="text-xs font-black text-slate-800">هوية المتجر والشعار</p>
+              <input id="setBrandName" type="text" placeholder="اسم الموقع" class="w-full rounded-xl bg-white border border-amber-200 px-3 py-2 text-xs" />
+              <input id="setBrandTagline" type="text" placeholder="وصف مختصر" class="w-full rounded-xl bg-white border border-amber-200 px-3 py-2 text-xs" />
+              <input id="setBrandLogoFile" type="file" accept="image/*" class="w-full text-[11px] bg-white border border-amber-200 rounded-xl p-1.5" />
+              <div class="flex gap-2">
+                <button onclick="saveStoreIdentity()" class="flex-1 py-2 rounded-full rose-btn text-white text-xs font-bold">حفظ الهوية</button>
+                <button onclick="resetStoreLogo()" class="px-3 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-[11px] font-bold">استعادة الشعار</button>
+              </div>
+            </div>
+
+            <!-- Merchant Credentials Editor -->
+            <div class="pt-2 border-t border-amber-200/60 space-y-2">
+              <p class="text-xs font-black text-slate-800">تعديل بيانات حساب التاجر</p>
+              <input id="setMerchantDisplay" type="text" placeholder="الاسم الظاهر" class="w-full rounded-xl bg-white border border-amber-200 px-3 py-2 text-xs" />
+              <input id="setMerchantUser" type="text" placeholder="اسم المستخدم الجديد" class="w-full rounded-xl bg-white border border-amber-200 px-3 py-2 text-xs" />
+              <input id="setMerchantPass" type="password" placeholder="كلمة المرور الجديدة" class="w-full rounded-xl bg-white border border-amber-200 px-3 py-2 text-xs" />
+              <button onclick="saveMerchantAccount()" class="w-full py-2 rounded-full gold-btn text-slate-900 text-xs font-black">حفظ بيانات الحساب</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MERCHANT PRODUCT EDITOR MODAL ==================== -->
+  <div id="productEditorModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-sm" onclick="closeModal('productEditorModal')"></div>
+    <div class="relative w-full max-w-md bg-white rounded-[2rem] p-5 shadow-2xl space-y-3 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <h3 id="peModalTitle" class="font-black text-base text-slate-900">إضافة منتج</h3>
+        <button onclick="closeModal('productEditorModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+      </div>
+      <input id="peId" type="hidden" />
+      <input id="peName" type="text" placeholder="اسم المنتج" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+      <input id="peCategory" type="text" placeholder="القسم (مثال: زيوت ودهانات)" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+      <input id="pePrice" type="number" placeholder="السعر (ج.س)" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+      <textarea id="peDesc" rows="2" placeholder="وصف المنتج" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
+      <input id="peImageFile" type="file" accept="image/*" class="w-full text-xs border border-slate-200 rounded-xl p-2" />
+      <button id="peSaveBtn" onclick="saveProduct()" class="w-full py-3 rounded-full rose-btn text-white font-black text-sm">حفظ المنتج</button>
+    </div>
+  </div>
+
+  <!-- ==================== RECEIPT PREVIEW MODAL ==================== -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/75 backdrop-blur-sm" onclick="closeModal('receiptModal')"></div>
+    <div class="relative w-full max-w-md bg-white rounded-3xl p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-sm text-slate-900">صورة إشعار التحويل</h3>
+        <button onclick="closeModal('receiptModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+      </div>
+      <img id="receiptImgPreview" src="" alt="إشعار التحويل" class="w-full max-h-[70vh] object-contain rounded-2xl border border-slate-100" />
+    </div>
+  </div>
+
+  <script>
+    // ==================== SUPABASE CONFIG ====================
+    const SUPABASE_URL = 'https://euvwnotazocklhllnpcq.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_22sPMN4Gt4pcb51M4cwOLw_md5FDG6Y';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    // ==================== CARTON & ORDER STAGE CONSTANTS ====================
+    const CARTON_SIZE = 24;
+    const HALF_CARTON = 12;
+
+    const ORDER_STAGES = [
+      { key: 'pending', label: 'قيد المراجعة', color: 'bg-amber-100 text-amber-800' },
+      { key: 'ready_to_ship', label: 'جاهزة للشحن', color: 'bg-sky-100 text-sky-800' },
+      { key: 'shipped', label: 'تم الشحن', color: 'bg-purple-100 text-purple-800' },
+      { key: 'delivered', label: 'تم التسليم', color: 'bg-emerald-100 text-emerald-800' }
+    ];
+
+    function normalizeStatus(st) {
+      if (st === 'approved') return 'ready_to_ship';
+      return ORDER_STAGES.some(s => s.key === st) ? st : 'pending';
+    }
+    function stageIndex(st) {
+      return ORDER_STAGES.findIndex(s => s.key === normalizeStatus(st));
+    }
+    function stageMeta(st) {
+      return ORDER_STAGES[Math.max(0, stageIndex(st))];
+    }
+
+    function formatCartons(units) {
+      const n = Number(units) || 0;
+      if (n === 0) return '0 كرتونة';
+      const full = Math.floor(n / CARTON_SIZE);
+      const rem = n % CARTON_SIZE;
+      const dec = (n / CARTON_SIZE).toFixed(rem === 0 ? 0 : (rem === HALF_CARTON ? 1 : 2));
+      if (rem === 0) return `${full} ${full === 1 ? 'كرتونة' : full === 2 ? 'كرتونتين' : 'كراتين'} (${dec})`;
+      if (rem === HALF_CARTON) return full === 0 ? 'نصف كرتونة (0.5)' : `${full} كرتونة ونصف (${dec})`;
+      return `${dec} كرتونة (${n} حبة)`;
+    }
+
+    function orderTotalUnits(order) {
+      return (Array.isArray(order.items) ? order.items : []).reduce((s, i) => s + (Number(i.qty) || 0), 0);
+    }
+
+    // ==================== DEFAULT MOCK DATA ====================
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: 'زيت تاج العروس', category: 'زيوت ودهانات', price: 15000, rating: 4.9, reviews: 128, desc: 'زيت طبيعي فاخر لتطويل وتكثيف الشعر ومنحه لمعاناً صحياً.', image_url: 'https://placehold.co/600x480/f5e6d8/78350f?text=Taj+Al-Aroos+Oil' },
+      { id: 2, name: 'دهان تاج العروس', category: 'زيوت ودهانات', price: 12000, rating: 4.8, reviews: 96, desc: 'كريم ترطيب عميق وتغذية مثالية للشعر الجاف والمتقصف.', image_url: 'https://placehold.co/600x480/fef3c7/92400e?text=Taj+Al-Aroos+Cream' },
+      { id: 3, name: 'بخور تاج العروس الملكي', category: 'بخور وعطور', price: 18000, rating: 4.9, reviews: 74, desc: 'بخور سوداني فاخر بثبات عالٍ ورائحة فواحة للمناسبات.', image_url: 'https://placehold.co/600x480/fce7f3/9d174d?text=Royal+Bakhoor' }
+    ];
+
+    const DEFAULT_BANKS = [
+      { id: 'b1', bankName: 'بنكك (بنك الخرطوم)', accountNumber: '1234567', accountHolder: 'متجر تاج العروس' }
+    ];
+
+    const DEFAULT_MERCHANT_ACCOUNT = {
+      displayName: 'إدارة تاج العروس',
+      username: 'admin',
+      password: '1234'
+    };
+
+    // ==================== STATE ====================
+    let state = {
+      products: JSON.parse(localStorage.getItem('taj_products')) || DEFAULT_PRODUCTS,
+      cart: JSON.parse(localStorage.getItem('taj_cart')) || [],
+      orders: JSON.parse(localStorage.getItem('taj_orders')) || [],
+      buyer: JSON.parse(localStorage.getItem('taj_buyer')) || null,
+      seenWelcome: localStorage.getItem('taj_seen_welcome') === 'true',
+      isMerchant: localStorage.getItem('taj_is_merchant') === 'true',
+      merchantAccount: JSON.parse(localStorage.getItem('taj_merchant_account')) || DEFAULT_MERCHANT_ACCOUNT,
+      brand: JSON.parse(localStorage.getItem('taj_brand')) || { name: 'تاج العروس', tagline: 'منتجات الشعر والبخور الفاخرة', logoUrl: '' },
+      banks: JSON.parse(localStorage.getItem('taj_banks')) || DEFAULT_BANKS,
+      selectedCategory: 'الكل',
+      merchantFilter: 'all',
+      activeProductId: null,
+      pdQty: 1
+    };
+
+    // ==================== UI HELPERS ====================
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const bg = { info: 'bg-slate-800', success: 'bg-emerald-600', error: 'bg-rose-600', warning: 'bg-amber-600' };
+      el.className = `fixed top-20 left-1/2 -translate-x-1/2 z-[120] px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white shadow-xl max-w-[92vw] text-center ${bg[type] || bg.info}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('تم نسخ رقم الحساب بنجاح', 'success');
+    }
+
+    function applyBrand() {
+      document.getElementById('headerBrandName').textContent = state.brand.name;
+      document.getElementById('welcomeGreeting').textContent = state.buyer ? `مرحباً يا ${state.buyer.fullname.split(' ')[0]} 👋` : `مرحباً بك في ${state.brand.name}`;
+      document.getElementById('welcomeModalTitle').textContent = `أهلاً بك في ${state.brand.name}`;
+      document.getElementById('footerText').textContent = `© ${state.brand.name} | ${state.brand.tagline}`;
+      document.getElementById('pageTitle').textContent = `${state.brand.name} | ${state.brand.tagline}`;
+
+      const svg = document.getElementById('headerLogoSvg');
+      const img = document.getElementById('headerLogoImg');
+      if (state.brand.logoUrl) {
+        img.src = state.brand.logoUrl;
+        img.classList.remove('hidden');
+        svg.classList.add('hidden');
+        document.getElementById('faviconLink').href = state.brand.logoUrl;
+      } else {
+        img.classList.add('hidden');
+        svg.classList.remove('hidden');
+      }
+
+      document.getElementById('toggleMerchantBtn').classList.toggle('hidden', !state.isMerchant);
+    }
+
+    function switchView(view) {
+      document.getElementById('storeView').classList.toggle('hidden', view !== 'store');
+      document.getElementById('ordersView').classList.toggle('hidden', view !== 'orders');
+      document.getElementById('merchantView').classList.toggle('hidden', view !== 'merchant');
+
+      const buyerBtn = document.getElementById('toggleBuyerBtn');
+      const merchBtn = document.getElementById('toggleMerchantBtn');
+      if (view === 'merchant') {
+        merchBtn.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-extrabold transition flex items-center gap-1.5 rose-btn text-white';
+        buyerBtn.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-600 hover:text-rose-700 transition flex items-center gap-1.5';
+        loadMerchantData();
+      } else {
+        buyerBtn.className = 'px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-extrabold transition flex items-center gap-1.5 rose-btn text-white';
+        merchBtn.className = `${state.isMerchant ? '' : 'hidden '}px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-extrabold text-slate-600 hover:text-rose-700 transition flex items-center gap-1.5`;
+      }
+      if (view === 'orders') renderBuyerOrders();
+    }
+
+    // ==================== STORE / PRODUCTS ====================
+    function renderCategories() {
+      const cats = ['الكل', ...new Set(state.products.map(p => p.category || 'عام'))];
+      document.getElementById('categoryTabs').innerHTML = cats.map(c => {
+        const active = state.selectedCategory === c;
+        return `<button onclick="state.selectedCategory='${c}'; renderCategories(); renderProducts();" class="px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${active ? 'rose-btn text-white' : 'glass-pill text-slate-700'}">${c}</button>`;
+      }).join('');
+    }
+
+    function renderProducts() {
+      const list = state.selectedCategory === 'الكل'
+        ? state.products
+        : state.products.filter(p => p.category === state.selectedCategory);
+
+      document.getElementById('productsGrid').innerHTML = list.map(p => {
+        const img = p.image_url || 'https://placehold.co/600x480/fce7f3/9d174d?text=Taj+Al-Aroos';
+        return `
+          <article class="glass-card rounded-[1.85rem] overflow-hidden flex flex-col">
+            <div class="relative aspect-[4/3.6] bg-rose-50 overflow-hidden cursor-pointer" onclick="openProductModal(${p.id})">
+              <img src="${img}" onerror="this.src='https://placehold.co/600x480/fce7f3/9d174d?text=Product'" alt="${p.name}" class="w-full h-full object-cover" />
+              <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-extrabold shadow-sm">متوفر</span>
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 text-slate-800 text-[11px] font-extrabold shadow-sm">${p.category || 'عام'}</span>
+              <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-slate-800/75 text-white text-[11px] font-bold backdrop-blur-sm">معاينة سريعة</span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-black text-lg text-slate-900 leading-snug">${p.name}</h3>
+                  <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-600 text-xs font-black">${p.rating || 4.9} ★</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${p.desc || ''}</p>
+                <p class="text-[11px] text-slate-400">(${p.reviews || 120} تقييم عميل)</p>
+              </div>
+
+              <div class="space-y-2.5 pt-1 border-t border-slate-100/80">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">توصيل متاح</span>
+                  <p class="font-black text-lg text-slate-900">${Number(p.price).toLocaleString()} <span class="text-xs text-rose-600">ج.س</span></p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="openProductModal(${p.id})" class="px-4 py-2.5 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-extrabold hover:bg-slate-50 transition">التفاصيل</button>
+                  <button onclick="addToCart(${p.id}, 1)" class="flex-1 py-2.5 rounded-full gold-btn text-slate-900 text-xs font-black hover:opacity-95 transition">+ أضف للعربة</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== PRODUCT DETAILS MODAL ====================
+    function openProductModal(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      state.activeProductId = id;
+      state.pdQty = 1;
+      document.getElementById('pdImage').src = p.image_url || 'https://placehold.co/600x480/fce7f3/9d174d?text=Product';
+      document.getElementById('pdCategory').textContent = p.category || 'عام';
+      document.getElementById('pdTitle').textContent = p.name;
+      document.getElementById('pdPrice').textContent = `${Number(p.price).toLocaleString()} ج.س`;
+      document.getElementById('pdRating').textContent = `★★★★★ (${p.reviews || 120} تقييم عميل)`;
+      document.getElementById('pdDesc').textContent = p.desc || '';
+      document.getElementById('pdQty').textContent = state.pdQty;
+      openModal('productModal');
+    }
+
+    function changePdQty(delta) {
+      state.pdQty = Math.max(1, state.pdQty + delta);
+      document.getElementById('pdQty').textContent = state.pdQty;
+    }
+
+    function addFromDetails(openCheckout) {
+      if (state.activeProductId == null) return;
+      addToCart(state.activeProductId, state.pdQty);
+      closeModal('productModal');
+      if (openCheckout) openCartModal();
+    }
+
+    // ==================== CART LOGIC & CARTON VALIDATION ====================
+    function saveCart() {
+      localStorage.setItem('taj_cart', JSON.stringify(state.cart));
+      const totalPieces = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cartBadge').textContent = totalPieces;
+    }
+
+    function addToCart(productId, qty = 1) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+      const existing = state.cart.find(i => i.id === productId);
+      if (existing) existing.qty += qty;
+      else state.cart.push({ id: p.id, name: p.name, price: Number(p.price), image_url: p.image_url, qty });
+      saveCart();
+      showToast(`تمت إضافة ${p.name} إلى العربة`, 'success');
+    }
+
+    function updateCartQty(productId, delta) {
+      const item = state.cart.find(i => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.cart = state.cart.filter(i => i.id !== productId);
+      saveCart();
+      renderCartModal();
+    }
+
+    function removeFromCart(productId) {
+      state.cart = state.cart.filter(i => i.id !== productId);
+      saveCart();
+      renderCartModal();
+    }
+
+    function openCartModal() {
+      if (state.buyer) {
+        document.getElementById('coFullname').value = state.buyer.fullname || '';
+        document.getElementById('coPhone1').value = state.buyer.phone || '';
+        document.getElementById('coAddress').value = state.buyer.address || '';
+      }
+      renderCartModal();
+      openModal('cartModal');
+    }
+
+    function renderCartModal() {
+      const totalPieces = state.cart.reduce((s, i) => s + i.qty, 0);
+      const totalPrice = state.cart.reduce((s, i) => s + (i.qty * i.price), 0);
+      const valid = totalPieces >= HALF_CARTON && totalPieces % HALF_CARTON === 0;
+      const rem = totalPieces % HALF_CARTON;
+      const needed = totalPieces === 0 ? HALF_CARTON : (rem === 0 ? 0 : HALF_CARTON - rem);
+
+      // Items list
+      const itemsEl = document.getElementById('cartItemsList');
+      if (!state.cart.length) {
+        itemsEl.innerHTML = `<div class="rounded-2xl bg-white p-6 text-center text-xs font-bold text-slate-400">سلة المشتريات فارغة حالياً</div>`;
+      } else {
+        itemsEl.innerHTML = state.cart.map(i => `
+          <div class="rounded-3xl bg-white p-3 border border-slate-100 shadow-sm flex items-center gap-3">
+            <img src="${i.image_url || 'https://placehold.co/100x100/fce7f3/9d174d?text=P'}" class="w-12 h-12 rounded-2xl object-cover shrink-0" />
+            <div class="flex-1 min-w-0">
+              <p class="font-black text-xs text-slate-900 truncate">${i.name}</p>
+              <p class="text-[11px] text-slate-500">${Number(i.price).toLocaleString()} ج.س للوحدة</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="updateCartQty(${i.id}, -1)" class="w-7 h-7 rounded-full bg-slate-100 font-black text-slate-700">-</button>
+              <span class="font-black text-xs min-w-[18px] text-center">${i.qty}</span>
+              <button onclick="updateCartQty(${i.id}, 1)" class="w-7 h-7 rounded-full bg-slate-100 font-black text-slate-700">+</button>
+              <button onclick="removeFromCart(${i.id})" class="w-7 h-7 rounded-full bg-rose-50 text-rose-500 text-xs flex items-center justify-center" title="حذف">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Carton Progress Indicator
+      document.getElementById('cartPiecesCount').textContent = totalPieces;
+      document.getElementById('cartCartonsText').textContent = formatCartons(totalPieces);
+      const pct = totalPieces === 0 ? 0 : (valid ? 100 : Math.round((rem / HALF_CARTON) * 100));
+      const bar = document.getElementById('cartonProgressBar');
+      bar.style.width = `${pct}%`;
+      bar.className = valid ? 'h-full bg-emerald-500 transition-all duration-300' : 'h-full rose-btn transition-all duration-300';
+
+      const msg = document.getElementById('cartonRuleMsg');
+      if (totalPieces === 0) {
+        msg.className = 'text-[11px] font-bold text-slate-500';
+        msg.textContent = 'أضف 12 حبة على الأقل (نصف كرتونة) لإتمام الطلب.';
+      } else if (valid) {
+        msg.className = 'text-[11px] font-bold text-emerald-700';
+        msg.textContent = `✓ الكمية مطابقة لنظام الكراتين (${totalPieces} حبة = ${formatCartons(totalPieces)}).`;
+      } else {
+        msg.className = 'text-[11px] font-bold text-rose-600';
+        msg.textContent = `متبقٍ ${needed} حبة للوصول إلى أقرب مضاعف لـ 12 (نصف كرتونة).`;
+      }
+
+      document.getElementById('cartTotalText').textContent = `${totalPrice.toLocaleString()} ج.س`;
+      document.getElementById('submitOrderBtn').disabled = !valid;
+
+      // Render Bank Accounts
+      document.getElementById('checkoutBanksList').innerHTML = state.banks.map(b => `
+        <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs space-y-0.5">
+              <p class="text-[10px] text-slate-400">البنك</p>
+              <p class="font-black text-slate-900">${b.bankName}</p>
+            </div>
+            <button onclick="copyText('${b.accountNumber}')" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-extrabold shrink-0">📋 نسخ الرقم</button>
+          </div>
+          <div class="rounded-xl bg-rose-50/70 px-3 py-2 flex items-center justify-between text-xs">
+            <span class="text-slate-500">رقم الحساب</span>
+            <span class="font-black text-rose-600 select-all">${b.accountNumber}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs px-1">
+            <span class="text-slate-400">باسم</span>
+            <span class="font-extrabold text-slate-800">${b.accountHolder}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function submitOrder() {
+      const totalPieces = state.cart.reduce((s, i) => s + i.qty, 0);
+      if (totalPieces < HALF_CARTON || totalPieces % HALF_CARTON !== 0) {
+        showToast('لا يمكن تأكيد الطلب: يجب أن تكون الكمية 12 أو 24 ومضاعفاتها.', 'error');
+        return;
+      }
+
+      const buyer_name = document.getElementById('coFullname').value.trim();
+      const phone1 = document.getElementById('coPhone1').value.trim();
+      const phone2 = document.getElementById('coPhone2').value.trim();
+      const buyer_address = document.getElementById('coAddress').value.trim();
+      const receipt_number = document.getElementById('coReceiptNumber').value.trim();
+      const file = document.getElementById('coReceiptFile').files[0];
+
+      if (!buyer_name || !phone1 || !buyer_address || !receipt_number || !file) {
+        showToast('يرجى تعبئة جميع الحقول المطلوبة وإرفاق صورة الإشعار.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('submitOrderBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري رفع الإشعار وتأكيد الطلب...';
+
+      try {
+        const ext = file.name.split('.').pop() || 'jpg';
+        const receipt_path = `receipt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${ext}`;
+        const { error: upErr } = await sb.storage.from('receipts').upload(receipt_path, file);
+        if (upErr) throw upErr;
+
+        const { data: pub } = sb.storage.from('receipts').getPublicUrl(receipt_path);
+        const total = state.cart.reduce((s, i) => s + (i.qty * i.price), 0);
+
+        const newOrder = {
+          id: `ORD-${Date.now().toString().slice(-6)}`,
+          buyer_name,
+          phone1,
+          phone2,
+          buyer_address,
+          receipt_number,
+          receipt_url: pub.publicUrl,
+          receipt_path,
+          items: state.cart,
+          total,
+          status: 'pending',
+          created_at: new Date().toLocaleDateString('ar-SD')
+        };
+
+        const { error: insErr } = await sb.from('orders').insert([newOrder]);
+        if (insErr) throw insErr;
+
+        state.orders.unshift(newOrder);
+        localStorage.setItem('taj_orders', JSON.stringify(state.orders));
+        state.cart = [];
+        saveCart();
+        document.getElementById('coReceiptFile').value = '';
+        document.getElementById('coReceiptNumber').value = '';
+        closeModal('cartModal');
+        showToast('تم إرسال الطلب ورفع الإشعار للمراجعة بنجاح!', 'success');
+        switchView('orders');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء رفع الطلب: ' + (err.message || ''), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'تأكيد الطلب ورفع الإشعار للمراجعة';
+      }
+    }
+
+    // ==================== 4-STAGE BUYER ORDERS VIEW ====================
+    async function renderBuyerOrders() {
+      const container = document.getElementById('buyerOrdersList');
+      try {
+        let q = sb.from('orders').select('*').order('updated_at', { ascending: false });
+        if (state.buyer && state.buyer.phone) q = q.eq('phone1', state.buyer.phone);
+        const { data, error } = await q;
+        if (!error && data) state.orders = data;
+      } catch (_) {}
+
+      if (!state.orders.length) {
+        container.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center text-xs font-bold text-slate-400">لا توجد طلبات حتى الآن.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.orders.map(o => {
+        const st = normalizeStatus(o.status);
+        const idx = stageIndex(st);
+        const meta = stageMeta(st);
+        const units = orderTotalUnits(o);
+        return `
+          <div class="glass-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-black text-sm text-slate-900">طلب #${o.id}</p>
+                <p class="text-[11px] text-slate-500">${o.created_at || ''} • ${units} حبة (${formatCartons(units)})</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-[11px] font-extrabold ${meta.color}">${meta.label}</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5 pt-1">
+              ${ORDER_STAGES.map((s, i) => {
+                const isDeliveredDone = s.key === 'delivered' && st === 'delivered';
+                const circleCls = isDeliveredDone
+                  ? 'bg-emerald-500 text-white shadow-sm'
+                  : (i <= idx ? 'rose-btn text-white' : 'bg-slate-100 text-slate-400');
+                const labelCls = isDeliveredDone
+                  ? 'text-emerald-700 font-black'
+                  : (i <= idx ? 'text-rose-700' : 'text-slate-400');
+                return `
+                <div class="text-center">
+                  <div class="mx-auto w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-black ${circleCls}">${i <= idx ? '✓' : i + 1}</div>
+                  <p class="text-[10px] font-bold mt-1 ${labelCls}">${s.label}</p>
+                </div>
+              `;}).join('')}
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+              <span class="text-slate-500">الإجمالي</span>
+              <span class="font-black text-rose-600">${Number(o.total || 0).toLocaleString()} ج.س</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== MERCHANT DASHBOARD ====================
+    function setMerchantFilter(f) {
+      state.merchantFilter = f;
+      document.querySelectorAll('.mf-btn').forEach(b => {
+        b.className = 'mf-btn px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap glass-card text-slate-700 flex items-center gap-1.5';
+      });
+      const act = document.getElementById(`mf-${f}`);
+      if (act) act.className = 'mf-btn px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap rose-btn text-white flex items-center gap-1.5';
+      renderMerchantOrders();
+    }
+
+    async function loadMerchantData() {
+      try {
+        const { data: ordData, error: oErr } = await sb.from('orders').select('*').order('updated_at', { ascending: false });
+        if (!oErr && ordData) {
+          state.orders = ordData.map(o => ({ ...o, status: normalizeStatus(o.status) }));
+          localStorage.setItem('taj_orders', JSON.stringify(state.orders));
+        }
+        const { data: prodData, error: pErr } = await sb.from('products').select('*').order('id', { ascending: true });
+        if (!pErr && prodData && prodData.length) {
+          state.products = prodData;
+          localStorage.setItem('taj_products', JSON.stringify(state.products));
+        }
+        document.getElementById('dbStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-500 inline-block';
+        document.getElementById('dbStatusText').textContent = 'متصل بقاعدة البيانات';
+      } catch (e) {
+        document.getElementById('dbStatusDot').className = 'w-2 h-2 rounded-full bg-amber-500 inline-block';
+        document.getElementById('dbStatusText').textContent = 'وضع الحفظ المحلي';
+      }
+      renderMerchantStats();
+      renderMerchantOrders();
+      renderMerchantProducts();
+      renderMerchantBanks();
+    }
+
+    function renderMerchantStats() {
+      const cnt = st => state.orders.filter(o => normalizeStatus(o.status) === st).length;
+      const cPending = cnt('pending');
+      const cReady = cnt('ready_to_ship');
+      const cShipped = cnt('shipped');
+      const cDelivered = cnt('delivered');
+
+      document.getElementById('statPending').textContent = cPending;
+      document.getElementById('statReady').textContent = cReady;
+      document.getElementById('statShipped').textContent = cShipped;
+      document.getElementById('statDelivered').textContent = cDelivered;
+
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setText('cnt-all', state.orders.length);
+      setText('cnt-pending', cPending);
+      setText('cnt-ready_to_ship', cReady);
+      setText('cnt-shipped', cShipped);
+      setText('cnt-delivered', cDelivered);
+
+      const totalSoldUnits = state.orders
+        .filter(o => ['ready_to_ship', 'shipped', 'delivered'].includes(normalizeStatus(o.status)))
+        .reduce((s, o) => s + orderTotalUnits(o), 0);
+
+      document.getElementById('statSoldCartons').textContent = formatCartons(totalSoldUnits);
+      document.getElementById('statSoldUnits').textContent = `${totalSoldUnits} حبة`;
+    }
+
+    function renderMerchantOrders() {
+      const list = state.merchantFilter === 'all'
+        ? state.orders
+        : state.orders.filter(o => normalizeStatus(o.status) === state.merchantFilter);
+
+      const el = document.getElementById('merchantOrdersList');
+      if (!list.length) {
+        el.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center text-xs font-bold text-slate-400">لا توجد طلبات في هذا التصنيف.</div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(o => {
+        const st = normalizeStatus(o.status);
+        const meta = stageMeta(st);
+        const units = orderTotalUnits(o);
+        return `
+          <div class="glass-card rounded-3xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs space-y-0.5">
+                <p class="font-black text-slate-900">${o.buyer_name} <span class="font-normal text-slate-500">(${o.phone1})</span></p>
+                <p class="text-slate-500">📍 ${o.buyer_address || '-'} • مرجع: ${o.receipt_number || '-'}</p>
+                <p class="font-bold text-amber-700">📦 ${units} حبة — ${formatCartons(units)}</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${meta.color}">${meta.label}</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+              ${o.receipt_url ? `<button onclick="document.getElementById('receiptImgPreview').src='${o.receipt_url}'; openModal('receiptModal');" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">🧾 عرض الإشعار</button>` : `<span class="text-[11px] text-slate-400">الإشعار محذوف بعد المراجعة</span>`}
+              <select onchange="advanceOrder('${o.id}', this.value, '${o.receipt_path || ''}')" class="rounded-full bg-slate-50 border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700 outline-none">
+                ${ORDER_STAGES.map(s => `<option value="${s.key}" ${st === s.key ? 'selected' : ''}>${s.label}</option>`).join('')}
+              </select>
+              ${st === 'pending' ? `<button onclick="advanceOrder('${o.id}', 'ready_to_ship', '${o.receipt_path || ''}')" class="mr-auto px-3.5 py-1.5 rounded-full bg-sky-600 text-white text-xs font-extrabold">اعتماد وتجهيز للشحن</button>` : ''}
+              ${st === 'ready_to_ship' ? `<button onclick="advanceOrder('${o.id}', 'shipped', '')" class="mr-auto px-3.5 py-1.5 rounded-full bg-purple-600 text-white text-xs font-extrabold">تم التسليم لشركة الترحيل (تم الشحن)</button>` : ''}
+              ${st === 'shipped' ? `<button onclick="advanceOrder('${o.id}', 'delivered', '')" class="mr-auto px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold">تأكيد التسليم للعميل (تم التسليم)</button>` : ''}
+              ${st === 'delivered' ? `<span class="mr-auto px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">✅ تم التسليم بنجاح</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function advanceOrder(orderId, newStatus, receiptPath) {
+      try {
+        const patch = { status: newStatus };
+        if (newStatus === 'ready_to_ship') {
+          if (receiptPath) await sb.storage.from('receipts').remove([receiptPath]);
+          patch.receipt_url = null;
+          patch.receipt_path = null;
+        }
+        await sb.from('orders').update(patch).eq('id', orderId);
+        const ord = state.orders.find(o => o.id === orderId);
+        if (ord) Object.assign(ord, patch);
+        localStorage.setItem('taj_orders', JSON.stringify(state.orders));
+        renderMerchantStats();
+        renderMerchantOrders();
+        showToast(`تم تحديث الطلب إلى: ${stageMeta(newStatus).label}`, 'success');
+      } catch (err) {
+        showToast('تعذر تحديث حالة الطلب', 'error');
+      }
+    }
+
+    // ==================== MERCHANT PRODUCTS & BANKS ====================
+    function renderMerchantProducts() {
+      document.getElementById('merchantProductsList').innerHTML = state.products.map(p => `
+        <div class="rounded-2xl bg-slate-50 border border-slate-100 p-2.5 flex items-center gap-3">
+          <img src="${p.image_url || 'https://placehold.co/80x80/fce7f3/9d174d?text=P'}" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+          <div class="flex-1 min-w-0">
+            <p class="font-extrabold text-xs text-slate-900 truncate">${p.name}</p>
+            <p class="text-[11px] text-rose-600 font-bold">${Number(p.price).toLocaleString()} ج.س</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openProductEditor(${p.id})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold">تعديل</button>
+            <button onclick="deleteProduct(${p.id})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductEditor(id = null) {
+      const p = state.products.find(x => x.id === id);
+      document.getElementById('peModalTitle').textContent = p ? 'تعديل المنتج' : 'إضافة منتج جديد';
+      document.getElementById('peId').value = p ? p.id : '';
+      document.getElementById('peName').value = p ? p.name : '';
+      document.getElementById('peCategory').value = p ? p.category : 'زيوت ودهانات';
+      document.getElementById('pePrice').value = p ? p.price : '';
+      document.getElementById('peDesc').value = p ? p.desc : '';
+      document.getElementById('peImageFile').value = '';
+      openModal('productEditorModal');
+    }
+
+    async function saveProduct() {
+      const id = Number(document.getElementById('peId').value) || Date.now();
+      const name = document.getElementById('peName').value.trim();
+      const category = document.getElementById('peCategory').value.trim() || 'عام';
+      const price = Number(document.getElementById('pePrice').value) || 0;
+      const desc = document.getElementById('peDesc').value.trim();
+      const file = document.getElementById('peImageFile').files[0];
+      if (!name || price <= 0) { showToast('أدخل اسم المنتج والسعر', 'warning'); return; }
+
+      const existing = state.products.find(x => x.id === id);
+      let image_url = existing ? existing.image_url : 'https://placehold.co/600x480/fce7f3/9d174d?text=Taj+Al-Aroos';
+      let image_path = existing ? existing.image_path : null;
+
+      try {
+        if (file) {
+          const ext = file.name.split('.').pop() || 'jpg';
+          image_path = `prod_${id}.${ext}`;
+          await sb.storage.from('products').upload(image_path, file, { upsert: true });
+          image_url = sb.storage.from('products').getPublicUrl(image_path).data.publicUrl;
+        }
+        const payload = { id, name, category, price, desc, rating: existing?.rating || 4.9, reviews: existing?.reviews || 12, image_url, image_path };
+        await sb.from('products').upsert([payload]);
+        if (existing) Object.assign(existing, payload);
+        else state.products.push(payload);
+        localStorage.setItem('taj_products', JSON.stringify(state.products));
+        closeModal('productEditorModal');
+        renderCategories();
+        renderProducts();
+        renderMerchantProducts();
+        showToast('تم حفظ المنتج بنجاح', 'success');
+      } catch (e) {
+        showToast('تعذر حفظ المنتج', 'error');
+      }
+    }
+
+    async function deleteProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      state.products = state.products.filter(x => x.id !== id);
+      localStorage.setItem('taj_products', JSON.stringify(state.products));
+      try {
+        if (p?.image_path) await sb.storage.from('products').remove([p.image_path]);
+        await sb.from('products').delete().eq('id', id);
+      } catch (_) {}
+      renderCategories();
+      renderProducts();
+      renderMerchantProducts();
+      showToast('تم حذف المنتج', 'info');
+    }
+
+    function renderMerchantBanks() {
+      document.getElementById('merchantBanksList').innerHTML = state.banks.map(b => `
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <input id="bn_${b.id}" value="${b.bankName}" placeholder="اسم البنك" class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs" />
+          <input id="ba_${b.id}" value="${b.accountNumber}" placeholder="رقم الحساب" class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs" />
+          <input id="bh_${b.id}" value="${b.accountHolder}" placeholder="اسم صاحب الحساب" class="w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-xs" />
+          <div class="flex gap-2">
+            <button onclick="saveBank('${b.id}')" class="flex-1 py-2 rounded-full rose-btn text-white text-xs font-bold">حفظ تعديلات هذا البنك</button>
+            <button onclick="deleteBank('${b.id}')" class="px-4 py-2 rounded-full bg-rose-50 text-rose-600 text-xs font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveBank(id) {
+      const b = state.banks.find(x => x.id === id);
+      if (!b) return;
+      b.bankName = document.getElementById(`bn_${id}`).value.trim();
+      b.accountNumber = document.getElementById(`ba_${id}`).value.trim();
+      b.accountHolder = document.getElementById(`bh_${id}`).value.trim();
+      localStorage.setItem('taj_banks', JSON.stringify(state.banks));
+      syncStoreSettings();
+      showToast('تم حفظ بيانات الحساب البنكي', 'success');
+    }
+
+    function addBankAccount() {
+      state.banks.push({ id: `b_${Date.now()}`, bankName: 'بنك جديد', accountNumber: '', accountHolder: state.brand.name });
+      localStorage.setItem('taj_banks', JSON.stringify(state.banks));
+      renderMerchantBanks();
+    }
+
+    function deleteBank(id) {
+      if (state.banks.length <= 1) { showToast('يجب الإبقاء على حساب بنكي واحد على الأقل', 'warning'); return; }
+      state.banks = state.banks.filter(x => x.id !== id);
+      localStorage.setItem('taj_banks', JSON.stringify(state.banks));
+      syncStoreSettings();
+      renderMerchantBanks();
+    }
+
+    async function syncStoreSettings() {
+      try {
+        await sb.from('store_settings').upsert([{
+          id: 1,
+          bank_name: state.banks[0]?.bankName || '',
+          account_number: state.banks[0]?.accountNumber || '',
+          account_holder: state.banks[0]?.accountHolder || '',
+          merchant_account: { ...state.merchantAccount, brand: state.brand, banks: state.banks }
+        }]);
+      } catch (_) {}
+    }
+
+    // ==================== BUYER & MERCHANT AUTH ====================
+    function switchBuyerAuthTab(tab) {
+      const isReg = tab === 'register';
+      document.getElementById('buyerRegForm').classList.toggle('hidden', !isReg);
+      document.getElementById('buyerLoginForm').classList.toggle('hidden', isReg);
+      document.getElementById('bTabReg').className = isReg ? 'flex-1 py-1.5 rounded-full text-xs font-extrabold rose-btn text-white' : 'flex-1 py-1.5 rounded-full text-xs font-extrabold text-slate-600';
+      document.getElementById('bTabLogin').className = !isReg ? 'flex-1 py-1.5 rounded-full text-xs font-extrabold rose-btn text-white' : 'flex-1 py-1.5 rounded-full text-xs font-extrabold text-slate-600';
+    }
+
+    async function registerBuyer() {
+      const fullname = document.getElementById('regFullname').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const address = document.getElementById('regAddress').value.trim();
+      const password_hash = document.getElementById('regPassword').value.trim();
+      if (!fullname || !phone || !address || !password_hash) { showToast('يرجى تعبئة جميع الحقول', 'warning'); return; }
+      try {
+        await sb.from('buyers').upsert([{ fullname, phone, address, password_hash }], { onConflict: 'phone' });
+      } catch (_) {}
+      state.buyer = { fullname, phone, address };
+      state.seenWelcome = true;
+      localStorage.setItem('taj_buyer', JSON.stringify(state.buyer));
+      localStorage.setItem('taj_seen_welcome', 'true');
+      applyBrand();
+      closeModal('buyerAuthModal');
+      showToast(`أهلاً بك يا ${fullname.split(' ')[0]}!`, 'success');
+    }
+
+    async function loginBuyer() {
+      const phone = document.getElementById('loginPhone').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+      if (!phone || !pass) { showToast('أدخل رقم الهاتف وكلمة السر', 'warning'); return; }
+      try {
+        const { data } = await sb.from('buyers').select('*').eq('phone', phone).eq('password_hash', pass).maybeSingle();
+        if (data) {
+          state.buyer = { fullname: data.fullname, phone: data.phone, address: data.address };
+          state.seenWelcome = true;
+          localStorage.setItem('taj_buyer', JSON.stringify(state.buyer));
+          localStorage.setItem('taj_seen_welcome', 'true');
+          applyBrand();
+          closeModal('buyerAuthModal');
+          showToast('تم تسجيل الدخول بنجاح', 'success');
+          return;
+        }
+      } catch (_) {}
+      showToast('بيانات الدخول غير صحيحة', 'error');
+    }
+
+    function continueAsGuest() {
+      state.seenWelcome = true;
+      localStorage.setItem('taj_seen_welcome', 'true');
+      closeModal('buyerAuthModal');
+    }
+
+    function openSettingsModal() {
+      // Buyer section
+      document.getElementById('buyerStatusBadge').textContent = state.buyer ? 'حساب مسجل' : 'زائر';
+      document.getElementById('buyerLoggedSection').classList.toggle('hidden', !state.buyer);
+      document.getElementById('buyerGuestSection').classList.toggle('hidden', !!state.buyer);
+      if (state.buyer) {
+        document.getElementById('editBuyerName').value = state.buyer.fullname;
+        document.getElementById('editBuyerPhone').value = state.buyer.phone;
+        document.getElementById('editBuyerAddress').value = state.buyer.address;
+      }
+
+      // Merchant section
+      document.getElementById('merchantLoginForm').classList.toggle('hidden', state.isMerchant);
+      document.getElementById('merchantSettingsPanel').classList.toggle('hidden', !state.isMerchant);
+      if (state.isMerchant) {
+        document.getElementById('setBrandName').value = state.brand.name;
+        document.getElementById('setBrandTagline').value = state.brand.tagline;
+        document.getElementById('setMerchantDisplay').value = state.merchantAccount.displayName || '';
+        document.getElementById('setMerchantUser').value = state.merchantAccount.username || '';
+      }
+      openModal('settingsModal');
+    }
+
+    function saveBuyerProfile() {
+      if (!state.buyer) return;
+      state.buyer.fullname = document.getElementById('editBuyerName').value.trim();
+      state.buyer.phone = document.getElementById('editBuyerPhone').value.trim();
+      state.buyer.address = document.getElementById('editBuyerAddress').value.trim();
+      localStorage.setItem('taj_buyer', JSON.stringify(state.buyer));
+      applyBrand();
+      showToast('تم تحديث بيانات حساب المشتري', 'success');
+    }
+
+    function logoutBuyer() {
+      state.buyer = null;
+      localStorage.removeItem('taj_buyer');
+      applyBrand();
+      closeModal('settingsModal');
+      showToast('تم تسجيل خروج المشتري', 'info');
+    }
+
+    function loginMerchant() {
+      const u = document.getElementById('mLoginUser').value.trim();
+      const p = document.getElementById('mLoginPass').value.trim();
+      if (u === state.merchantAccount.username && p === state.merchantAccount.password) {
+        state.isMerchant = true;
+        localStorage.setItem('taj_is_merchant', 'true');
+        applyBrand();
+        openSettingsModal();
+        showToast('تم تسجيل دخول التاجر بنجاح', 'success');
+      } else {
+        showToast('بيانات دخول التاجر غير صحيحة', 'error');
+      }
+    }
+
+    function logoutMerchant() {
+      state.isMerchant = false;
+      localStorage.removeItem('taj_is_merchant');
+      applyBrand();
+      switchView('store');
+      closeModal('settingsModal');
+      showToast('تم تسجيل خروج التاجر', 'info');
+    }
+
+    async function saveStoreIdentity() {
+      state.brand.name = document.getElementById('setBrandName').value.trim() || 'تاج العروس';
+      state.brand.tagline = document.getElementById('setBrandTagline').value.trim() || 'منتجات الشعر والبخور الفاخرة';
+      const file = document.getElementById('setBrandLogoFile').files[0];
+      if (file) {
+        try {
+          const ext = file.name.split('.').pop() || 'png';
+          const path = `brand_logo.${ext}`;
+          await sb.storage.from('products').upload(path, file, { upsert: true });
+          state.brand.logoUrl = sb.storage.from('products').getPublicUrl(path).data.publicUrl + `?t=${Date.now()}`;
+        } catch (_) {}
+      }
+      localStorage.setItem('taj_brand', JSON.stringify(state.brand));
+      syncStoreSettings();
+      applyBrand();
+      showToast('تم تحديث هوية المتجر والشعار', 'success');
+    }
+
+    function resetStoreLogo() {
+      state.brand.logoUrl = '';
+      localStorage.setItem('taj_brand', JSON.stringify(state.brand));
+      syncStoreSettings();
+      applyBrand();
+      showToast('تمت استعادة الشعار الافتراضي', 'info');
+    }
+
+    function saveMerchantAccount() {
+      const d = document.getElementById('setMerchantDisplay').value.trim();
+      const u = document.getElementById('setMerchantUser').value.trim();
+      const p = document.getElementById('setMerchantPass').value.trim();
+      if (d) state.merchantAccount.displayName = d;
+      if (u) state.merchantAccount.username = u;
+      if (p) state.merchantAccount.password = p;
+      localStorage.setItem('taj_merchant_account', JSON.stringify(state.merchantAccount));
+      syncStoreSettings();
+      showToast('تم حفظ بيانات حساب التاجر', 'success');
+    }
+
+    // ==================== INIT ====================
+    window.onload = async function () {
+      applyBrand();
+      renderCategories();
+      renderProducts();
+      saveCart();
+
+      // Sync products and settings from Supabase if available
+      try {
+        const [{ data: prods }, { data: settings }] = await Promise.all([
+          sb.from('products').select('*').order('id', { ascending: true }),
+          sb.from('store_settings').select('*').eq('id', 1).maybeSingle()
+        ]);
+        if (prods && prods.length) {
+          state.products = prods;
+          localStorage.setItem('taj_products', JSON.stringify(state.products));
+          renderCategories();
+          renderProducts();
+        }
+        if (settings && settings.merchant_account) {
+          const ma = settings.merchant_account;
+          if (ma.brand) state.brand = ma.brand;
+          if (Array.isArray(ma.banks) && ma.banks.length) state.banks = ma.banks;
+          if (ma.username && ma.password) state.merchantAccount = { displayName: ma.displayName || 'إدارة تاج العروس', username: ma.username, password: ma.password };
+          applyBrand();
+        }
+      } catch (_) {}
+
+      if (!state.seenWelcome && !state.buyer) {
+        openModal('buyerAuthModal');
+      }
+    };
+  </script>
+</body>
+</html>
